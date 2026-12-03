@@ -418,7 +418,7 @@ st.html(
         <div class="ai-card-text">
             平台整合 Yahoo Finance 台股日線價格與成交量，以及 FinMind
             外資、投信與自營商籌碼資料，建立技術面、量價面及法人籌碼特徵。
-            模型使用 XGBoost 對 83 檔股票進行相對排序，並以
+            模型使用 XGBoost 對 85 檔股票進行相對排序，並以
             TimeSeriesSplit 與 OOF 樣本外預測評估歷史表現。
             每日網站更新時載入既有正式模型，計算最新 AI 分數、排行榜與 SHAP 解釋。
         </div>
@@ -490,7 +490,7 @@ with flow_col2:
             ↓<br>
             載入既有正式 XGBoost 模型<br>
             ↓<br>
-            產生 AI 分數與 83 檔股票排名<br>
+            產生 AI 分數與 85 檔股票排名<br>
             ↓<br>
             計算最新個股 SHAP 解釋<br>
             ↓<br>
@@ -673,7 +673,7 @@ with validation_col1:
             • 使用 5 折 TimeSeriesSplit<br>
             • 每一折只用較早期間訓練<br>
             • 驗證集位於訓練集之後<br>
-            • 同一交易日的 83 檔股票不拆到兩側<br>
+            • 同一交易日的 85 檔股票不拆到兩側<br>
             • 訓練與驗證之間保留 5 個交易日 gap<br><br>
             gap = 5 用來降低未來五日 Target 區間重疊造成的資料洩漏。
             """,
@@ -816,7 +816,7 @@ st.divider()
 st.subheader("全域 SHAP 特徵重要性")
 
 st.caption(
-    "Mean Abs SHAP 越大，代表該特徵對目前 83 檔股票模型輸出的平均影響程度越高。"
+    "Mean Abs SHAP 越大，代表該特徵對目前 85 檔股票模型輸出的平均影響程度越高。"
     "全域重要性只表示影響程度，不代表固定的正向或負向關係。"
 )
 
@@ -932,7 +932,7 @@ with interpret_col1:
     st.html(
         create_content_card(
             "AI 分數",
-            "AI 分數用於 83 檔股票之間的相對排序。"
+            "AI 分數用於 85 檔股票之間的相對排序。"
             "分數越高，代表目前特徵組合越接近歷史上的 Target = 1 樣本。"
             "AI 分數尚未完成機率校準，因此 70 分不代表 70% 上漲機率。",
             "#2563eb",
@@ -957,7 +957,7 @@ st.divider()
 # 股票池
 # ==================================================
 
-st.subheader("83 檔股票池")
+st.subheader("85 檔股票池")
 
 st.caption(
     "股票池由 17 個產業及技術主題族群組成。每檔股票在股票池中只出現一次，"
