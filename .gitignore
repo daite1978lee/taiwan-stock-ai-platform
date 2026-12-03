@@ -34,3 +34,6 @@ results/model_oof_predictions.parquet
 results/model_portfolio_holdings.parquet
 results/model_final_comparison.csv
 scripts/update_top5_performance.py.bak
+
+# 外部因子原始資料（實驗用，可重建）
+data/raw_external/

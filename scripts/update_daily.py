@@ -1368,6 +1368,49 @@ def main():
         .reset_index(drop=True)
     )
 
+    # 外部因子（月營收／融資／借券）目前僅供實驗，預設不啟用。
+    # 需要時設定環境變數 ENABLE_EXTERNAL_FETCH=1 才會抓取並併入。
+    if os.getenv("ENABLE_EXTERNAL_FETCH") == "1":
+        print("\n開始更新外部資料（月營收／融資融券／借券）")
+
+        try:
+            from external_data import (
+                fetch_external_data,
+                load_external_panel,
+            )
+
+            stock_id_list = (
+                stocks_df["StockID"]
+                .astype(str)
+                .str.zfill(4)
+                .tolist()
+            )
+
+            fetch_external_data(
+                stock_id_list,
+                FINMIND_TOKEN,
+                verbose=False,
+            )
+
+            external_df = load_external_panel(stock_id_list)
+
+            if not external_df.empty:
+                full_merged_df = full_merged_df.merge(
+                    external_df,
+                    on=["date", "StockID"],
+                    how="left",
+                )
+                print(
+                    "外部特徵已併入："
+                    f"{len(external_df.columns) - 2} 欄"
+                )
+
+        except Exception as external_error:
+            print(
+                "外部資料更新失敗，改用既有檔案：",
+                external_error,
+            )
+
     print("\n開始重新計算模型特徵")
 
     full_feature_df = add_all_features(

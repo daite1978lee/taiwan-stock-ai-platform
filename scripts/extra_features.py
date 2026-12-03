@@ -33,6 +33,21 @@ NEW_FEATURES = [
 ]
 
 
+EXTERNAL_FEATURES = [
+    "Revenue_YoY",
+    "Revenue_MoM",
+    "Revenue_YoY_3M",
+    "Revenue_YoY_12M_Trend",
+    "Margin_Balance_Change_1D",
+    "Margin_Balance_Change_5D",
+    "Margin_Balance_Change_20D",
+    "Margin_Utilization",
+    "Short_Margin_Ratio",
+    "Lending_5D_20D_Ratio",
+    "Lending_Volume_Ratio",
+]
+
+
 def _rolling_group(grouped_series, window, method):
     """對每個股票分組做 rolling 後回填原索引。"""
 

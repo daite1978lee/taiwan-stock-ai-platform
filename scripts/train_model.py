@@ -46,6 +46,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from external_data import load_external_panel  # noqa: E402
 from feature_engineering import add_all_features  # noqa: E402
 
 CONFIG_PATH = PROJECT_ROOT / "config" / "stocks_list.csv"
@@ -105,6 +106,19 @@ def load_feature_data():
     raw_df = pd.concat(frames, ignore_index=True)
     raw_df["date"] = pd.to_datetime(raw_df["date"])
     raw_df["StockID"] = raw_df["StockID"].astype(str).str.zfill(4)
+
+    external_df = load_external_panel(stock_ids)
+
+    if not external_df.empty:
+        external_df["date"] = pd.to_datetime(external_df["date"])
+        raw_df = raw_df.merge(
+            external_df,
+            on=["date", "StockID"],
+            how="left",
+        )
+        print(
+            f"外部特徵已併入：{len(external_df.columns) - 2} 欄"
+        )
 
     feature_df = add_all_features(raw_df)
 
