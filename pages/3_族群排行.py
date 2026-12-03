@@ -62,7 +62,7 @@ render_sidebar_info()
 @st.cache_data(ttl=300)
 def load_rankings():
     """
-    載入最新 85 檔 AI 排行榜。
+    載入最新 83 檔 AI 排行榜。
     """
 
     if not RANKING_PATH.exists():
@@ -537,7 +537,7 @@ page_hero_html = """
         </span>
 
         <span class="ai-badge ai-badge-green">
-            85 檔股票
+            83 檔股票
         </span>
 
         <span class="ai-badge ai-badge-purple">

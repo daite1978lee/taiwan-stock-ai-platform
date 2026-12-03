@@ -68,7 +68,7 @@ render_sidebar_info()
 @st.cache_data(ttl=300)
 def load_rankings():
     """
-    載入最新 85 檔 AI 排行榜。
+    載入最新 83 檔 AI 排行榜。
     """
 
     if not RANKING_PATH.exists():
@@ -380,13 +380,13 @@ hero_html = dedent(
             整合 Yahoo Finance 股價、技術指標與
             FinMind 三大法人籌碼，運用 XGBoost
             分析個股未來 5 個交易日的相對趨勢，
-            每日提供 85 檔台股 AI 排名、17 個族群
+            每日提供 83 檔台股 AI 排名、17 個族群
             強度與 SHAP 模型解釋。
         </div>
 
         <div style="margin-top: 18px;">
             <span class="ai-badge ai-badge-blue">
-                85 檔股票
+                83 檔股票
             </span>
 
             <span class="ai-badge ai-badge-green">
@@ -768,7 +768,7 @@ st.subheader("今日 AI Top 10")
 
 st.caption(
     "依 XGBoost AI 分數由高至低排序。"
-    "AI 分數主要用於 85 檔股票的相對比較，"
+    "AI 分數主要用於 83 檔股票的相對比較，"
     "不等於真實上漲機率。"
 )
 
@@ -878,10 +878,10 @@ st.divider()
 
 
 # ==================================================
-# 85 檔完整排行榜
+# 83 檔完整排行榜
 # ==================================================
 
-st.subheader("85 檔完整 AI 排行榜")
+st.subheader("83 檔完整 AI 排行榜")
 
 
 filter_col1, filter_col2 = st.columns(
@@ -1572,7 +1572,7 @@ score_explanation_html = dedent(
         <div class="ai-card-text">
             AI 分數由 XGBoost 根據 32 個技術面、
             量價面與法人籌碼特徵產生，主要用於
-            85 檔股票之間的相對比較。
+            83 檔股票之間的相對比較。
             分數越高，代表目前特徵組合越接近
             歷史上「未來 5 個交易日報酬超過 1%」
             的樣本。

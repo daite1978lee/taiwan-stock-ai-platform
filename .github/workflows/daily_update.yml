@@ -119,6 +119,14 @@ jobs:
 
           result_dir = Path("results")
 
+          # 股票檔數由設定檔自動推算
+          EXPECTED_STOCK_COUNT = len(
+              pd.read_csv(
+                  Path("config") / "stocks_list.csv",
+                  dtype=str,
+              )
+          )
+
           ranking_path = (
               result_dir
               / "latest_rankings.csv"
@@ -175,13 +183,15 @@ jobs:
               .nunique()
           )
 
-          assert ranking_stock_count == 85, (
-              "Expected 85 ranking stocks, "
+          assert ranking_stock_count == EXPECTED_STOCK_COUNT, (
+              "Expected "
+              f"{EXPECTED_STOCK_COUNT} ranking stocks, "
               f"got {ranking_stock_count}"
           )
 
-          assert len(ranking_df) == 85, (
-              "Expected 85 ranking rows, "
+          assert len(ranking_df) == EXPECTED_STOCK_COUNT, (
+              "Expected "
+              f"{EXPECTED_STOCK_COUNT} ranking rows, "
               f"got {len(ranking_df)}"
           )
 
@@ -189,8 +199,12 @@ jobs:
               "Ranking must start from 1"
           )
 
-          assert ranking_df["Rank"].max() == 85, (
-              "Ranking must end at 85"
+          assert (
+              ranking_df["Rank"].max()
+              == EXPECTED_STOCK_COUNT
+          ), (
+              "Ranking must end at "
+              f"{EXPECTED_STOCK_COUNT}"
           )
 
           assert not ranking_df[
@@ -219,8 +233,9 @@ jobs:
               .nunique()
           )
 
-          assert feature_stock_count == 85, (
-              "Expected 85 feature stocks, "
+          assert feature_stock_count == EXPECTED_STOCK_COUNT, (
+              "Expected "
+              f"{EXPECTED_STOCK_COUNT} feature stocks, "
               f"got {feature_stock_count}"
           )
 
@@ -264,10 +279,10 @@ jobs:
 
           assert (
               update_status.get("stock_count")
-              == 85
+              == EXPECTED_STOCK_COUNT
           ), (
-              "Daily update stock count "
-              "is not 85"
+              "Daily update stock count is not "
+              f"{EXPECTED_STOCK_COUNT}"
           )
 
 
@@ -314,10 +329,11 @@ jobs:
               .nunique()
           )
 
-          expected_shap_rows = 85 * 32
+          expected_shap_rows = EXPECTED_STOCK_COUNT * 32
 
-          assert shap_stock_count == 85, (
-              "Expected 85 SHAP stocks, "
+          assert shap_stock_count == EXPECTED_STOCK_COUNT, (
+              "Expected "
+              f"{EXPECTED_STOCK_COUNT} SHAP stocks, "
               f"got {shap_stock_count}"
           )
 
@@ -421,9 +437,10 @@ jobs:
 
           assert (
               shap_status.get("stock_count")
-              == 85
+              == EXPECTED_STOCK_COUNT
           ), (
-              "SHAP stock count is not 85"
+              "SHAP stock count is not "
+              f"{EXPECTED_STOCK_COUNT}"
           )
 
           assert (

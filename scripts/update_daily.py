@@ -27,7 +27,7 @@ MERGED_DIR = DATA_DIR / "merged"
 MODEL_DIR = PROJECT_ROOT / "models"
 RESULT_DIR = PROJECT_ROOT / "results"
 
-STOCK_LIST_PATH = CONFIG_DIR / "stocks_85.csv"
+STOCK_LIST_PATH = CONFIG_DIR / "stocks_list.csv"
 
 MODEL_PATH = (
     MODEL_DIR / "multi_stock_xgb_5d.pkl"
@@ -94,8 +94,25 @@ INSTITUTION_LOOKBACK_DAYS = 45
 # API 呼叫之間稍微停頓
 REQUEST_SLEEP_SECONDS = 0.6
 
-EXPECTED_STOCK_COUNT = 85
-EXPECTED_INDUSTRY_COUNT = 17
+def load_config_counts():
+    """
+    由 config/stocks_list.csv 自動推算股票檔數與族群數。
+    """
+
+    config_df = pd.read_csv(
+        STOCK_LIST_PATH,
+        dtype=str,
+    )
+
+    return (
+        len(config_df),
+        config_df["Industry"].nunique(),
+    )
+
+
+EXPECTED_STOCK_COUNT, EXPECTED_INDUSTRY_COUNT = (
+    load_config_counts()
+)
 
 
 # ==================================================
@@ -1329,7 +1346,8 @@ def main():
         != EXPECTED_STOCK_COUNT
     ):
         raise RuntimeError(
-            "合併成功股票數不足 85 檔，"
+            f"合併成功股票數不足 "
+            f"{EXPECTED_STOCK_COUNT} 檔，"
             "不覆蓋網站排行榜。"
         )
 
@@ -1392,7 +1410,8 @@ def main():
         )
 
         raise RuntimeError(
-            "最新可預測股票不足 85 檔，"
+            f"最新可預測股票不足 "
+            f"{EXPECTED_STOCK_COUNT} 檔，"
             f"缺少：{missing_stock_ids}"
         )
 
@@ -1535,7 +1554,8 @@ def main():
         != EXPECTED_INDUSTRY_COUNT
     ):
         raise RuntimeError(
-            "族群排行榜不是完整 17 個族群。"
+            f"族群排行榜不是完整 "
+            f"{EXPECTED_INDUSTRY_COUNT} 個族群。"
         )
 
     # 全部檢查完成後，才覆蓋網站檔案

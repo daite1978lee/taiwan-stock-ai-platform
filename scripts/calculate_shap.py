@@ -17,6 +17,12 @@ PROJECT_ROOT = SCRIPT_DIR.parent
 
 MODEL_DIR = PROJECT_ROOT / "models"
 RESULT_DIR = PROJECT_ROOT / "results"
+CONFIG_DIR = PROJECT_ROOT / "config"
+
+STOCK_LIST_PATH = (
+    CONFIG_DIR
+    / "stocks_list.csv"
+)
 
 MODEL_PATH = (
     MODEL_DIR
@@ -54,7 +60,12 @@ SHAP_STATUS_PATH = (
 )
 
 
-EXPECTED_STOCK_COUNT = 85
+EXPECTED_STOCK_COUNT = len(
+    pd.read_csv(
+        STOCK_LIST_PATH,
+        dtype=str,
+    )
+)
 EXPECTED_FEATURE_COUNT = 32
 
 

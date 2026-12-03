@@ -150,7 +150,7 @@ FEATURE_NAME_MAP = {
 @st.cache_data(ttl=300)
 def load_rankings():
     """
-    載入最新 85 檔 AI 排行榜。
+    載入最新 83 檔 AI 排行榜。
     """
 
     if not RANKING_PATH.exists():
@@ -196,7 +196,7 @@ def load_rankings():
 @st.cache_data(ttl=300)
 def load_latest_features():
     """
-    載入最新 85 檔完整特徵資料。
+    載入最新 83 檔完整特徵資料。
     """
 
     if not LATEST_FEATURE_PATH.exists():
@@ -224,7 +224,7 @@ def load_latest_features():
 @st.cache_data(ttl=300)
 def load_shap_values():
     """
-    載入最新 85 檔 SHAP 模型解釋。
+    載入最新 83 檔 SHAP 模型解釋。
     """
 
     if not SHAP_PATH.exists():
@@ -721,7 +721,7 @@ with summary_col1:
                 f'{int(selected_ranking["Rank"])} '
                 f'名'
             ),
-            note="85 檔股票相對排名",
+            note="83 檔股票相對排名",
             accent_color="#2563eb",
         )
     )
@@ -1674,7 +1674,7 @@ st.divider()
 
 
 st.info(
-    "AI 分數是模型用於 85 檔股票相對排序的分數，"
+    "AI 分數是模型用於 83 檔股票相對排序的分數，"
     "尚未經過機率校準，"
     "不應直接視為真實上漲機率。"
 )

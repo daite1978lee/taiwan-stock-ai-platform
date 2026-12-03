@@ -11,7 +11,7 @@ required_files = [
     PROJECT_ROOT / "results" / "latest_rankings.csv",
     PROJECT_ROOT / "results" / "latest_features.parquet",
     PROJECT_ROOT / "results" / "industry_rankings.csv",
-    PROJECT_ROOT / "config" / "stocks_85.csv",
+    PROJECT_ROOT / "config" / "stocks_list.csv",
 ]
 
 
@@ -84,14 +84,30 @@ print("模型特徵數：", len(feature_cols))
 print("模型類型：", type(model).__name__)
 
 
-if ranking_df["StockID"].nunique() != 85:
+expected_stock_count = len(
+    pd.read_csv(
+        PROJECT_ROOT / "config" / "stocks_list.csv",
+        dtype=str,
+    )
+)
+
+if ranking_df["StockID"].nunique() != expected_stock_count:
     print(
-        "警告：latest_rankings.csv 不是完整85檔。"
+        "警告：latest_rankings.csv 不是完整"
+        f"{expected_stock_count}檔。"
     )
 
-if len(industry_df) != 17:
+expected_industry_count = (
+    pd.read_csv(
+        PROJECT_ROOT / "config" / "stocks_list.csv",
+        dtype=str,
+    )["Industry"].nunique()
+)
+
+if len(industry_df) != expected_industry_count:
     print(
-        "警告：industry_rankings.csv 不是完整17族群。"
+        "警告：industry_rankings.csv 不是完整"
+        f"{expected_industry_count}族群。"
     )
 
 if len(feature_cols) != 32:
