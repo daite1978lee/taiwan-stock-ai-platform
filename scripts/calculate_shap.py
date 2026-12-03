@@ -66,7 +66,9 @@ EXPECTED_STOCK_COUNT = len(
         dtype=str,
     )
 )
-EXPECTED_FEATURE_COUNT = 32
+EXPECTED_FEATURE_COUNT = len(
+    joblib.load(FEATURE_LIST_PATH)
+)
 
 
 # ==================================================

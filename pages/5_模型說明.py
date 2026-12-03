@@ -140,6 +140,24 @@ FEATURE_NAME_MAP = {
     "Dealer_Buy_Streak": "自營商連續買超天數",
 }
 
+EXTRA_FEATURES = [
+    "Return_5D_vs_20D",
+    "Price_Position_60D",
+    "MA_Alignment",
+    "Slope_MA20_5D",
+    "MaxDD_20D",
+    "Downside_Vol_20D",
+    "BB_Position",
+    "Gap_Ratio",
+    "Volume_Return_Corr_20D",
+    "Turnover_Value_Ratio",
+    "Inst_NetBuy_Value_Ratio",
+    "Market_Return_5D",
+    "Rel_Strength_5D",
+    "Rel_Strength_20D",
+    "Industry_RS_5D",
+]
+
 FEATURE_GROUP_MAP = {
     "價格動能": EXPECTED_FEATURES[0:5],
     "均線與趨勢": EXPECTED_FEATURES[5:11],
@@ -148,6 +166,7 @@ FEATURE_GROUP_MAP = {
     "法人單日籌碼": EXPECTED_FEATURES[18:22],
     "法人累計籌碼": EXPECTED_FEATURES[22:29],
     "法人連續買超": EXPECTED_FEATURES[29:32],
+    "結構與相對強弱": EXTRA_FEATURES,
 }
 
 
@@ -390,14 +409,14 @@ st.html(
     <div class="ai-hero">
         <div class="ai-hero-title">模型、資料與驗證設計</div>
         <div class="ai-hero-subtitle">
-            說明本平台的資料來源、32 個特徵、五日 Target、
+            說明本平台的資料來源、47 個特徵、五日 Target、
             XGBoost、TimeSeriesSplit、OOF 回測、SHAP 解釋，
             以及每日網站推論與模型開發流程的差異。
         </div>
         <div style="margin-top:18px;">
             <span class="ai-badge ai-badge-blue">XGBoost</span>
             <span class="ai-badge ai-badge-green">TimeSeriesSplit</span>
-            <span class="ai-badge ai-badge-purple">32 個特徵</span>
+            <span class="ai-badge ai-badge-purple">47 個特徵</span>
             <span class="ai-badge ai-badge-orange">SHAP 解釋</span>
         </div>
     </div>
@@ -463,7 +482,7 @@ with flow_col1:
             ↓<br>
             資料清理、日期對齊與合併<br>
             ↓<br>
-            建立 32 個模型特徵與五日 Target<br>
+            建立 47 個模型特徵與五日 Target<br>
             ↓<br>
             TimeSeriesSplit 五折切分，gap = 5<br>
             ↓<br>
@@ -486,7 +505,7 @@ with flow_col2:
             """
             更新最新股價與法人資料<br>
             ↓<br>
-            重新計算最新 32 個特徵<br>
+            重新計算最新 47 個特徵<br>
             ↓<br>
             載入既有正式 XGBoost 模型<br>
             ↓<br>
@@ -554,10 +573,10 @@ st.divider()
 
 
 # ==================================================
-# 32 個模型特徵
+# 47 個模型特徵
 # ==================================================
 
-st.subheader("32 個模型特徵")
+st.subheader("47 個模型特徵")
 
 technical_count = sum(
     len(FEATURE_GROUP_MAP[group])
@@ -569,7 +588,10 @@ institution_count = sum(
     for group in ["法人單日籌碼", "法人累計籌碼", "法人連續買超"]
 )
 
-feature_summary_col1, feature_summary_col2 = st.columns(2, gap="large")
+feature_summary_col1, feature_summary_col2, feature_summary_col3 = st.columns(
+    3,
+    gap="large",
+)
 
 with feature_summary_col1:
     st.html(
@@ -586,6 +608,16 @@ with feature_summary_col2:
             f"法人籌碼面，共 {institution_count} 個",
             "法人單日籌碼 4 個、法人累計籌碼 7 個，以及法人連續買超天數 3 個。",
             "#10b981",
+        )
+    )
+
+with feature_summary_col3:
+    st.html(
+        create_content_card(
+            f"結構與相對強弱，共 {len(EXTRA_FEATURES)} 個",
+            "動能結構 4 個、波動與風險 3 個、量價與跳空 3 個，"
+            "以及籌碼金額化與橫斷面相對強弱 5 個。",
+            "#f59e0b",
         )
     )
 
@@ -608,9 +640,9 @@ for group_name, group_features in FEATURE_GROUP_MAP.items():
             hide_index=True,
         )
 
-if feature_cols != EXPECTED_FEATURES:
+if feature_cols[: len(EXPECTED_FEATURES)] != EXPECTED_FEATURES:
     st.warning(
-        "目前模型特徵檔案的順序或名稱與預期 32 特徵清單不同。"
+        "目前模型特徵檔案的順序或名稱與預期清單不同。"
         "每日推論仍應以 model_features.pkl 儲存的正式順序為準。"
     )
 

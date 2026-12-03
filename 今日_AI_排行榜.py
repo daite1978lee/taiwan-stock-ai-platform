@@ -394,7 +394,7 @@ hero_html = dedent(
             </span>
 
             <span class="ai-badge ai-badge-purple">
-                32 個模型特徵
+                47 個模型特徵
             </span>
 
             <span class="ai-badge ai-badge-orange">
@@ -1570,7 +1570,7 @@ score_explanation_html = dedent(
         </div>
 
         <div class="ai-card-text">
-            AI 分數由 XGBoost 根據 32 個技術面、
+            AI 分數由 XGBoost 根據 47 個技術面、
             量價面與法人籌碼特徵產生，主要用於
             85 檔股票之間的相對比較。
             分數越高，代表目前特徵組合越接近

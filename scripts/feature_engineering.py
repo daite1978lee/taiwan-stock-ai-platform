@@ -580,6 +580,11 @@ def add_all_features(dataframe):
         .reset_index(drop=True)
     )
 
+    # v2 擴充特徵（個股時序 + 橫斷面）
+    from extra_features import add_extra_features
+
+    result_df = add_extra_features(result_df)
+
     return result_df
 
 

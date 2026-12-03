@@ -110,9 +110,16 @@ if len(industry_df) != expected_industry_count:
         f"{expected_industry_count}族群。"
     )
 
-if len(feature_cols) != 32:
+missing_feature_columns = [
+    column
+    for column in feature_cols
+    if column not in latest_features_df.columns
+]
+
+if missing_feature_columns:
     print(
-        "警告：模型特徵數不是32個。"
+        "警告：最新特徵缺少模型欄位："
+        f"{missing_feature_columns}"
     )
 
 print("\n核心檔案與資料載入成功")

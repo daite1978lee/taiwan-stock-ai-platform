@@ -308,7 +308,7 @@ st.html("""
 <div class="ai-hero">
   <div class="ai-hero-title">AI Top 5 量化回測與多模型比較</div>
   <div class="ai-hero-subtitle">
-    使用相同的 85 檔股票、32 個特徵、五日 Target、TimeSeriesSplit 五折、
+    使用相同的 85 檔股票、47 個特徵、五日 Target、TimeSeriesSplit 五折、
     gap = 5、OOF 預測與完整交易成本，比較正式 XGBoost 策略及其他模型。
   </div>
   <div style="margin-top:18px;">
@@ -495,7 +495,7 @@ with comparison_tab:
         st.error(f"缺少多模型比較檔案：{missing_comparison}")
     else:
         st.info(
-            "本比較使用相同的 85 檔股票、32 個特徵、五日 Target、TimeSeriesSplit 五折、"
+            "本比較使用相同的 85 檔股票、47 個特徵、五日 Target、TimeSeriesSplit 五折、"
             "gap = 5、OOF 預測、Top 5 等權配置與完整交易成本 0.60%。"
             "目前每日排行榜與 SHAP 解釋仍使用正式 XGBoost 模型。"
         )
