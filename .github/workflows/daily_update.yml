@@ -3,9 +3,9 @@ name: Daily stock data and SHAP update
 on:
   schedule:
     # GitHub Actions 使用 UTC 時間
-    # UTC 14:35 = 台灣時間 22:35
+    # UTC 13:00 = 台灣時間 21:00
     # 每週一至週五執行
-    - cron: "35 14 * * 1-5"
+    - cron: "0 13 * * 1-5"
 
   # 允許從 GitHub Actions 頁面手動執行
   workflow_dispatch:
