@@ -81,7 +81,7 @@ XGB_PARAMS = dict(
 )
 
 
-def load_feature_data():
+def load_feature_data(target_mode="absolute"):
     """載入設定檔股票、合併特徵並計算五日 Target。"""
 
     stock_ids = (
@@ -128,11 +128,28 @@ def load_feature_data():
         - 1
     )
 
-    feature_df["Target"] = np.where(
-        feature_df["future_return_5d"] > TARGET_THRESHOLD,
-        1,
-        0,
+    feature_df["market_return_5d"] = (
+        feature_df.groupby("date")["future_return_5d"]
+        .transform("mean")
     )
+    feature_df["excess_return_5d"] = (
+        feature_df["future_return_5d"]
+        - feature_df["market_return_5d"]
+    )
+
+    if target_mode == "excess":
+        # 5 日報酬優於全池平均即為 1
+        feature_df["Target"] = np.where(
+            feature_df["excess_return_5d"] > 0,
+            1,
+            0,
+        )
+    else:
+        feature_df["Target"] = np.where(
+            feature_df["future_return_5d"] > TARGET_THRESHOLD,
+            1,
+            0,
+        )
 
     feature_df.loc[
         feature_df["future_return_5d"].isna(),
@@ -610,7 +627,7 @@ def main():
 
     feature_columns = joblib.load(FEATURE_LIST_PATH)
 
-    feature_df, stock_ids = load_feature_data()
+    feature_df, stock_ids = load_feature_data(target_mode="excess")
 
     print(
         f"資料載入完成：{len(stock_ids)} 檔、"

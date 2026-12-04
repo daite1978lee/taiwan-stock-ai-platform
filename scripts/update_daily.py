@@ -1003,13 +1003,14 @@ def assign_ai_signal(score):
     依 AI 分數產生網站訊號。
     """
 
-    if score >= 70:
+    # 超額報酬目標下分數集中於 30~60，門檻隨之調整
+    if score >= 52:
         return "高分候選"
 
-    if score >= 60:
+    if score >= 45:
         return "偏多觀察"
 
-    if score >= 50:
+    if score >= 40:
         return "中性觀察"
 
     return "暫不列入"

@@ -661,7 +661,8 @@ with target_col1:
     st.html(
         create_content_card(
             "Target = 1",
-            "未來第 5 個交易日收盤價相對當日收盤價的報酬率，大於 1%。",
+            "未來 5 日報酬率減去同日全池平均後大於 0，"
+            "代表表現優於同期其他股票。",
             "#dc2626",
         )
     )
@@ -670,14 +671,17 @@ with target_col2:
     st.html(
         create_content_card(
             "Target = 0",
-            "未來第 5 個交易日收盤價相對當日收盤價的報酬率，小於或等於 1%。",
+            "未來 5 日超額報酬小於或等於 0，"
+            "代表表現落後或持平於同期其他股票。",
             "#16a34a",
         )
     )
 
 st.code(
     "Future_Return_5D = Close.shift(-5) / Close - 1\n"
-    "Target = 1 if Future_Return_5D > 0.01 else 0",
+    "Market_Return_5D = Future_Return_5D.groupby(date).mean()\n"
+    "Excess_Return_5D = Future_Return_5D - Market_Return_5D\n"
+    "Target = 1 if Excess_Return_5D > 0 else 0",
     language="python",
 )
 

@@ -1574,25 +1574,25 @@ score_explanation_html = dedent(
             量價面與法人籌碼特徵產生，主要用於
             85 檔股票之間的相對比較。
             分數越高，代表目前特徵組合越接近
-            歷史上「未來 5 個交易日報酬超過 1%」
+            歷史上「未來 5 日報酬優於全池平均」
             的樣本。
         </div>
 
         <div style="margin-top: 16px;">
             <span class="ai-badge ai-badge-red">
-                70 分以上：高分候選
+                52 分以上：高分候選
             </span>
 
             <span class="ai-badge ai-badge-orange">
-                60 至 70 分：偏多觀察
+                45 至 52 分：偏多觀察
             </span>
 
             <span class="ai-badge ai-badge-blue">
-                50 至 60 分：中性觀察
+                40 至 45 分：中性觀察
             </span>
 
             <span class="ai-badge ai-badge-green">
-                50 分以下：暫不列入
+                40 分以下：暫不列入
             </span>
         </div>
     </div>
