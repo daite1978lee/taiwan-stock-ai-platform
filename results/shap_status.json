@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "updated_at": "2026-12-04 09:12:33",
+  "updated_at": "2026-12-04 09:31:58",
   "stock_count": 85,
   "feature_count": 47,
   "shap_row_count": 3995,
-  "duration_seconds": 0.34,
+  "duration_seconds": 0.53,
   "model_output": "raw",
   "explanation_note": "正 SHAP 值推升 Target 1 的模型輸出，負 SHAP 值壓低 Target 1 的模型輸出。"
 }
