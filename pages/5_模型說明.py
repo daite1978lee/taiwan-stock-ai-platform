@@ -490,7 +490,7 @@ with flow_col1:
             ↓<br>
             合併 OOF 樣本外預測<br>
             ↓<br>
-            AI Top 5 回測與模型評估<br>
+            AI Top 3 回測與模型評估<br>
             ↓<br>
             使用完整可用歷史資料訓練正式模型
             """,
@@ -729,7 +729,7 @@ with validation_col2:
             + Fold 4 驗證預測<br>
             + Fold 5 驗證預測<br>
             = 完整 OOF 預測<br><br>
-            AI Top 5 歷史回測使用 OOF 分數，不使用樣本內訓練預測。
+            AI Top 3 歷史回測使用 OOF 分數，不使用樣本內訓練預測。
             """,
             "#0891b2",
         )
@@ -794,7 +794,7 @@ st.divider()
 # 回測設計與成果
 # ==================================================
 
-st.subheader("AI Top 5 回測設計")
+st.subheader("AI Top 3 回測設計")
 
 backtest_col1, backtest_col2 = st.columns(2, gap="large")
 
@@ -805,8 +805,8 @@ with backtest_col1:
             """
             • 依 OOF AI 分數由高至低排序<br>
             • 每 5 個交易日重新平衡<br>
-            • 選取 AI Top 5<br>
-            • 五檔等權配置，每檔 20%<br>
+            • 選取 AI Top 3<br>
+            • 三檔等權配置，每檔 33.33%<br>
             • 每期扣除完整交易成本 0.60%<br>
             • 與同期可用股票等權基準比較
             """,
@@ -815,10 +815,10 @@ with backtest_col1:
     )
 
 with backtest_col2:
-    top5_cumulative = safe_metric(portfolio_kpi_df, "AI Top 5", "累積報酬")
-    top5_annual = safe_metric(portfolio_kpi_df, "AI Top 5", "年化報酬")
-    top5_sharpe = safe_metric(portfolio_kpi_df, "AI Top 5", "Sharpe_Ratio")
-    top5_drawdown = safe_metric(portfolio_kpi_df, "AI Top 5", "最大回撤")
+    top5_cumulative = safe_metric(portfolio_kpi_df, "AI Top 3", "累積報酬")
+    top5_annual = safe_metric(portfolio_kpi_df, "AI Top 3", "年化報酬")
+    top5_sharpe = safe_metric(portfolio_kpi_df, "AI Top 3", "Sharpe_Ratio")
+    top5_drawdown = safe_metric(portfolio_kpi_df, "AI Top 3", "最大回撤")
 
     result_lines = []
 
@@ -1030,7 +1030,7 @@ st.subheader("模型限制與風險")
 model_limitations = [
     "股票市場具有高度雜訊，歷史規律不保證未來持續有效。",
     "五折平均 ROC-AUC 僅略高於 0.5，模型主要用途是相對排序，不是精準判斷所有樣本。",
-    "AI Top 5 是集中投資組合，波動與最大回撤可能高於分散型投資組合。",
+    "AI Top 3 是集中投資組合，波動與最大回撤可能高於分散型投資組合。",
     "回測績效會受到股票池、測試期間、交易成本與再平衡方式影響。",
     "部分新掛牌股票的歷史資料較短，可能形成樣本期間差異。",
     "股價與法人資料的發布時間可能不同，最新日期必須分別檢查。",

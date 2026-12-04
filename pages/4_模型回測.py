@@ -202,7 +202,7 @@ if "date" in top5_df.columns and not top5_df.empty:
     )
 else:
     benchmark_0050_df = pd.DataFrame()
-    benchmark_0050_error = "AI Top 5 回測日期無效"
+    benchmark_0050_error = "AI Top 3 回測日期無效"
 kpi_df = load_csv("portfolio_kpis.csv")
 fold_df, fold_file_name = load_first_available([
     "fold_backtest_results.csv",
@@ -306,7 +306,7 @@ def style_figure(figure, title, y_title, height=560, percent_axis=False):
 
 st.html("""
 <div class="ai-hero">
-  <div class="ai-hero-title">AI Top 5 量化回測與多模型比較</div>
+  <div class="ai-hero-title">AI Top 3 量化回測與多模型比較</div>
   <div class="ai-hero-subtitle">
     使用相同的 85 檔股票、47 個特徵、五日 Target、TimeSeriesSplit 五折、
     gap = 5、OOF 預測與完整交易成本，比較正式 XGBoost 策略及其他模型。
@@ -343,11 +343,11 @@ with xgb_tab:
     elif "策略" not in kpi_df.columns:
         st.error("portfolio_kpis.csv 缺少『策略』欄位。")
     else:
-        top5_rows = kpi_df[kpi_df["策略"] == "AI Top 5"]
-        benchmark_rows = kpi_df[kpi_df["策略"] != "AI Top 5"]
+        top5_rows = kpi_df[kpi_df["策略"] == "AI Top 3"]
+        benchmark_rows = kpi_df[kpi_df["策略"] != "AI Top 3"]
 
         if top5_rows.empty:
-            st.error("portfolio_kpis.csv 中找不到 AI Top 5。")
+            st.error("portfolio_kpis.csv 中找不到 AI Top 3。")
         else:
             top5_kpi = top5_rows.iloc[0]
             benchmark_kpi = benchmark_rows.iloc[0] if not benchmark_rows.empty else None
@@ -356,7 +356,7 @@ with xgb_tab:
             cols = st.columns(4, gap="medium")
             settings = [
                 ("選股範圍", "85 檔股票", "#2563eb"),
-                ("持股數量", "AI Top 5", "#6d28d9"),
+                ("持股數量", "AI Top 3", "#6d28d9"),
                 ("重新平衡週期", "每 5 個交易日", "#0891b2"),
                 ("完整交易成本", "0.60%", "#d97706"),
             ]
@@ -364,7 +364,7 @@ with xgb_tab:
                 with column:
                     st.html(setting_card(label, value, color))
 
-            st.caption("回測使用 TimeSeriesSplit 產生的 OOF 樣本外預測，五檔等權配置。")
+            st.caption("回測使用 TimeSeriesSplit 產生的 OOF 樣本外預測，三檔等權配置。")
             st.divider()
 
             values = {
@@ -378,7 +378,7 @@ with xgb_tab:
                 "回測期數": row_value(top5_kpi, "回測期數"),
             }
 
-            st.subheader("AI Top 5 績效摘要")
+            st.subheader("AI Top 3 績效摘要")
             first = st.columns(4, gap="medium")
             second = st.columns(4, gap="medium")
             first_cards = [
@@ -400,14 +400,14 @@ with xgb_tab:
                 with column:
                     st.html(card(*item))
 
-            st.warning("歷史績效不代表未來結果，集中持有五檔股票仍具有顯著下行風險。")
+            st.warning("歷史績效不代表未來結果，集中持有三檔股票仍具有顯著下行風險。")
             st.divider()
 
             st.subheader("累積資產曲線")
             figure = go.Figure()
             if {"date", "Net_Equity"}.issubset(top5_df.columns):
                 figure.add_trace(go.Scatter(
-                    x=top5_df["date"], y=top5_df["Net_Equity"], name="AI Top 5",
+                    x=top5_df["date"], y=top5_df["Net_Equity"], name="AI Top 3",
                     mode="lines", line={"color": "#dc2626", "width": 3},
                     hovertemplate="日期：%{x|%Y-%m-%d}<br>累積資產：%{y:.4f}<extra></extra>",
                 ))
@@ -424,11 +424,11 @@ with xgb_tab:
                     line={"color": "#64748b", "width": 2.5, "dash": "dot"},
                     hovertemplate="日期：%{x|%Y-%m-%d}<br>0050 累積資產：%{y:.4f}<extra></extra>",
                 ))
-            st.plotly_chart(style_figure(figure, "AI Top 5、股票池等權基準與 0050 累積資產", "累積資產倍數", 630), use_container_width=True)
+            st.plotly_chart(style_figure(figure, "AI Top 3、股票池等權基準與 0050 累積資產", "累積資產倍數", 630), use_container_width=True)
             st.info(
                 "股票池等權基準將同期資料有效的股票平均配置，用於檢驗 AI 選股效果；"
                 "0050 使用同期調整後價格建立買進持有曲線，作為大型權值股市場參考。"
-                "0050 與 AI Top 5 的配置方式及交易頻率不同，因此不取代股票池等權基準。"
+                "0050 與 AI Top 3 的配置方式及交易頻率不同，因此不取代股票池等權基準。"
             )
             if benchmark_0050_df.empty:
                 st.warning(
@@ -443,7 +443,7 @@ with xgb_tab:
             benchmark_drawdown = add_drawdown(benchmark_df)
             if {"date", "Drawdown"}.issubset(top5_drawdown.columns):
                 figure.add_trace(go.Scatter(
-                    x=top5_drawdown["date"], y=top5_drawdown["Drawdown"], name="AI Top 5",
+                    x=top5_drawdown["date"], y=top5_drawdown["Drawdown"], name="AI Top 3",
                     mode="lines", fill="tozeroy", line={"color": "#dc2626", "width": 2.5},
                     fillcolor="rgba(220,38,38,.12)",
                     hovertemplate="日期：%{x|%Y-%m-%d}<br>回撤：%{y:.2%}<extra></extra>",
@@ -462,7 +462,7 @@ with xgb_tab:
                     line={"color": "#64748b", "width": 2, "dash": "dot"},
                     hovertemplate="日期：%{x|%Y-%m-%d}<br>0050 回撤：%{y:.2%}<extra></extra>",
                 ))
-            st.plotly_chart(style_figure(figure, "AI Top 5、股票池等權基準與 0050 回撤曲線", "相對歷史高點跌幅", 560, True), use_container_width=True)
+            st.plotly_chart(style_figure(figure, "AI Top 3、股票池等權基準與 0050 回撤曲線", "相對歷史高點跌幅", 560, True), use_container_width=True)
             st.divider()
 
             st.subheader("策略與基準完整比較")
@@ -496,7 +496,7 @@ with comparison_tab:
     else:
         st.info(
             "本比較使用相同的 85 檔股票、47 個特徵、五日 Target、TimeSeriesSplit 五折、"
-            "gap = 5、OOF 預測、Top 5 等權配置與完整交易成本 0.60%。"
+            "gap = 5、OOF 預測、Top 3 等權配置與完整交易成本 0.60%。"
             "目前每日排行榜與 SHAP 解釋仍使用正式 XGBoost 模型。"
         )
 
@@ -534,7 +534,7 @@ with comparison_tab:
         st.dataframe(classification_table, use_container_width=True, hide_index=True)
 
         st.divider()
-        st.subheader("三模型 Top 5 投資組合績效")
+        st.subheader("三模型 Top 3 投資組合績效")
         best_portfolio = portfolio_df.loc[portfolio_df["Sharpe_Ratio"].idxmax()]
         cols = st.columns(4, gap="medium")
         portfolio_cards = [
@@ -575,7 +575,7 @@ with comparison_tab:
                 line={"color": MODEL_COLORS[model_name], "width": 2.5},
                 hovertemplate="日期：%{x|%Y-%m-%d}<br>累積資產：%{y:.4f}<extra></extra>",
             ))
-        st.plotly_chart(style_figure(equity_figure, "三模型 Top 5 累積資產曲線", "累積資產倍數", 630), use_container_width=True)
+        st.plotly_chart(style_figure(equity_figure, "三模型 Top 3 累積資產曲線", "累積資產倍數", 630), use_container_width=True)
 
         st.divider()
         st.subheader("三模型回撤曲線與下行風險")
@@ -588,7 +588,7 @@ with comparison_tab:
                 line={"color": MODEL_COLORS[model_name], "width": 2.2},
                 hovertemplate="日期：%{x|%Y-%m-%d}<br>回撤：%{y:.2%}<extra></extra>",
             ))
-        st.plotly_chart(style_figure(drawdown_figure, "三模型 Top 5 回撤曲線", "相對歷史高點跌幅", 560, True), use_container_width=True)
+        st.plotly_chart(style_figure(drawdown_figure, "三模型 Top 3 回撤曲線", "相對歷史高點跌幅", 560, True), use_container_width=True)
 
         st.divider()
         st.subheader("模型選擇結論")
@@ -606,9 +606,9 @@ with comparison_tab:
             但三者差距很小。<br><br>
             <strong>穩定性：</strong>XGBoost 的 ROC-AUC 標準差為 {xgb_class['Std_ROC_AUC']:.4f}，
             是三個模型中最低，代表跨 Fold 表現相對穩定。<br><br>
-            <strong>投資組合績效：</strong>XGBoost Top 5 的累積報酬為 {xgb_port['Cumulative_Return']:.2%}、
+            <strong>投資組合績效：</strong>XGBoost Top 3 的累積報酬為 {xgb_port['Cumulative_Return']:.2%}、
             Sharpe Ratio 為 {xgb_port['Sharpe_Ratio']:.3f}、最大回撤為 {xgb_port['Max_Drawdown']:.2%}，
-            在三模型 Top 5 比較中具有最佳風險調整後報酬。<br><br>
+            在三模型 Top 3 比較中具有最佳風險調整後報酬。<br><br>
             <strong>部署考量：</strong>XGBoost 已整合每日排行榜、SHAP 解釋與 GitHub Actions，
             因此目前不更換正式模型。多模型結果作為公平比較與模型選擇依據。
           </div>

@@ -331,7 +331,7 @@ def run_time_series_cv(feature_df, feature_columns):
     return oof, fold_rows, pd.DataFrame(cv_rows)
 
 
-def backtest_strategy(oof_df, top_n=5):
+def backtest_strategy(oof_df, top_n=3):
     """每五個交易日以機率取前 N 名等權持有一期。"""
 
     working = oof_df.sort_values(
@@ -499,31 +499,31 @@ def build_fold_backtest(oof_df, fold_count):
         if fold_oof.empty:
             continue
 
-        top5_df, _ = backtest_strategy(fold_oof)
+        top_df, _ = backtest_strategy(fold_oof)
         bench_df = backtest_benchmark(fold_oof)
 
-        top_kpi = kpis(top5_df)
+        top_kpi = kpis(top_df)
         bench_kpi = kpis(bench_df)
 
         rows.append(
             {
                 "Fold": fold,
-                "Start_Date": top5_df["date"].min(),
-                "End_Date": top5_df["date"].max(),
-                "Periods": len(top5_df),
-                "Top5_Total_Return": top_kpi["累積報酬"],
+                "Start_Date": top_df["date"].min(),
+                "End_Date": top_df["date"].max(),
+                "Periods": len(top_df),
+                "Top3_Total_Return": top_kpi["累積報酬"],
                 "Benchmark_Total_Return": bench_kpi["累積報酬"],
-                "Top5_Average_Return": top_kpi["平均每期成本後報酬"],
+                "Top3_Average_Return": top_kpi["平均每期成本後報酬"],
                 "Benchmark_Average_Return": bench_kpi["平均每期成本後報酬"],
                 "Average_Excess_Return": (
                     top_kpi["平均每期成本後報酬"]
                     - bench_kpi["平均每期成本後報酬"]
                 ),
-                "Top5_Win_Rate": top_kpi["每期勝率"],
+                "Top3_Win_Rate": top_kpi["每期勝率"],
                 "Benchmark_Win_Rate": bench_kpi["每期勝率"],
-                "Top5_Max_Drawdown": top_kpi["最大回撤"],
+                "Top3_Max_Drawdown": top_kpi["最大回撤"],
                 "Benchmark_Max_Drawdown": bench_kpi["最大回撤"],
-                "Top5_Sharpe": top_kpi["Sharpe_Ratio"],
+                "Top3_Sharpe": top_kpi["Sharpe_Ratio"],
                 "Benchmark_Sharpe": bench_kpi["Sharpe_Ratio"],
             }
         )
@@ -589,7 +589,7 @@ def build_strategy_comparison(trades_df, oof_df, date_count):
     return pd.DataFrame(
         [
             {
-                "策略": "AI Top 5",
+                "策略": "AI Top 3",
                 "樣本數": len(trades_df),
                 "選股日期數": date_count,
                 "實際達標率": float((trades_df["Target"] == 1).mean()),
@@ -666,11 +666,11 @@ def main():
         index=False,
     )
 
-    # ---------------- Top5 回測 ----------------
-    top5_df, trades_df = backtest_strategy(oof_xgb)
+    # ---------------- Top3 回測 ----------------
+    top3_df, trades_df = backtest_strategy(oof_xgb)
     bench_df = backtest_benchmark(oof_xgb)
 
-    top5_df.to_csv(
+    top3_df.to_csv(
         RESULT_DIR / "top5_portfolio_backtest.csv",
         index=False,
     )
@@ -683,12 +683,12 @@ def main():
         index=False,
     )
 
-    top5_kpi = kpis(top5_df)
+    top3_kpi = kpis(top3_df)
     bench_kpi = kpis(bench_df)
 
     pd.DataFrame(
         [
-            {"策略": "AI Top 5", **top5_kpi},
+            {"策略": "AI Top 3", **top3_kpi},
             {"策略": "可用股票等權基準", **bench_kpi},
         ]
     ).to_csv(
@@ -917,10 +917,10 @@ def main():
     print("重訓完成")
     print(f"OOF 樣本數：{len(oof_xgb)}")
     print(
-        f"AI Top 5 累積報酬：{top5_kpi['累積報酬']:.4%}"
-        f"｜年化 {top5_kpi['年化報酬']:.2%}"
-        f"｜Sharpe {top5_kpi['Sharpe_Ratio']:.3f}"
-        f"｜最大回撤 {top5_kpi['最大回撤']:.2%}"
+        f"AI Top 3 累積報酬：{top3_kpi['累積報酬']:.4%}"
+        f"｜年化 {top3_kpi['年化報酬']:.2%}"
+        f"｜Sharpe {top3_kpi['Sharpe_Ratio']:.3f}"
+        f"｜最大回撤 {top3_kpi['最大回撤']:.2%}"
     )
     print(
         f"等權基準累積報酬：{bench_kpi['累積報酬']:.4%}"
