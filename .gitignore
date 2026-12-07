@@ -37,3 +37,11 @@ scripts/update_top5_performance.py.bak
 
 # 外部因子原始資料（實驗用，可重建）
 data/raw_external/
+
+# 本地無關 clone 的參考項目（非本專案內容）
+ml-stock-portfolio-optimization/
+twStock-predict/
+twstock-predictor/
+
+# WorkBuddy 會話檔
+.wbapp_*.genie

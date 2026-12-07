@@ -488,9 +488,190 @@ def normalize_yahoo_price(
     return price_df
 
 
+def download_finmind_price(
+    stock_id,
+    start_date,
+):
+    """
+    下載單檔 FinMind 日 K（TaiwanStockPrice）。
+    """
+
+    if not FINMIND_TOKEN:
+        raise ValueError(
+            "找不到 FINMIND_TOKEN。"
+        )
+
+    params = {
+        "dataset": "TaiwanStockPrice",
+        "data_id": stock_id,
+        "start_date": start_date,
+        "token": FINMIND_TOKEN,
+    }
+
+    response = requests.get(
+        FINMIND_API_URL,
+        params=params,
+        timeout=90,
+    )
+
+    response.raise_for_status()
+
+    response_data = response.json()
+
+    if response_data.get("status") not in [200, "200", None]:
+        raise ValueError(
+            response_data.get(
+                "msg",
+                f"FinMind status={response_data.get('status')}",
+            )
+        )
+
+    return pd.DataFrame(
+        response_data.get("data", [])
+    )
+
+
+def normalize_finmind_price(
+    raw_df,
+    stock_row,
+):
+    """
+    整理 FinMind 日 K 成與 Yahoo 一致的欄位。
+    """
+
+    if raw_df is None or raw_df.empty:
+        return pd.DataFrame()
+
+    price_df = raw_df.copy()
+
+    price_df = price_df.rename(
+        columns={
+            "open": "Open",
+            "max": "High",
+            "min": "Low",
+            "close": "Close",
+            "Trading_Volume": "Volume",
+        }
+    )
+
+    required_columns = [
+        "date",
+        "Open",
+        "High",
+        "Low",
+        "Close",
+        "Volume",
+    ]
+
+    missing_columns = [
+        column
+        for column in required_columns
+        if column not in price_df.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"{stock_row['StockID']} FinMind日K缺少："
+            f"{missing_columns}"
+        )
+
+    price_df["date"] = pd.to_datetime(
+        price_df["date"],
+        errors="coerce",
+    )
+
+    for column in [
+        "Open",
+        "High",
+        "Low",
+        "Close",
+        "Volume",
+    ]:
+        price_df[column] = pd.to_numeric(
+            price_df[column],
+            errors="coerce",
+        )
+
+    price_df["StockID"] = str(
+        stock_row["StockID"]
+    ).zfill(4)
+
+    price_df["YahooID"] = str(
+        stock_row["YahooID"]
+    )
+
+    price_df["StockName"] = str(
+        stock_row["StockName"]
+    )
+
+    price_df["Industry"] = str(
+        stock_row["Industry"]
+    )
+
+    price_df["Market"] = str(
+        stock_row["Market"]
+    )
+
+    output_columns = [
+        "date",
+        "StockID",
+        "YahooID",
+        "StockName",
+        "Industry",
+        "Market",
+        "Open",
+        "High",
+        "Low",
+        "Close",
+        "Volume",
+    ]
+
+    return (
+        price_df[output_columns]
+        .dropna(
+            subset=[
+                "date",
+                "Open",
+                "High",
+                "Low",
+                "Close",
+                "Volume",
+            ]
+        )
+        .drop_duplicates(
+            subset=["date", "StockID"],
+            keep="last",
+        )
+        .sort_values("date")
+        .reset_index(drop=True)
+    )
+
+
+def _download_yahoo_price(
+    stock_id,
+    yahoo_id,
+    start_date,
+    end_date,
+):
+    """
+    Yahoo 備援股價抓取。
+    """
+
+    downloaded_df = yf.download(
+        yahoo_id,
+        start=start_date,
+        end=end_date,
+        auto_adjust=True,
+        progress=False,
+        threads=False,
+    )
+
+    return downloaded_df
+
+
 def update_price_data(stock_row):
     """
-    增量更新單檔 Yahoo Finance 股價。
+    增量更新單檔股價：主源 FinMind 日 K，失敗或無新資料時回退 Yahoo。
     """
 
     stock_id = str(
@@ -536,30 +717,51 @@ def update_price_data(stock_row):
         + pd.Timedelta(days=1)
     ).strftime("%Y-%m-%d")
 
-    downloaded_df = yf.download(
-        yahoo_id,
-        start=start_date,
-        end=end_date,
-        auto_adjust=True,
-        progress=False,
-        threads=False,
-    )
+    # ---- 主源：FinMind 日 K ----
+    new_df = pd.DataFrame()
 
-    new_df = normalize_yahoo_price(
-        downloaded_df,
-        stock_row,
-    )
+    try:
+        finmind_raw = download_finmind_price(
+            stock_id,
+            start_date,
+        )
+        new_df = normalize_finmind_price(
+            finmind_raw,
+            stock_row,
+        )
+    except Exception as finmind_error:
+        print(
+            f"  FinMind股價失敗，改回退 Yahoo："
+            f"{finmind_error}"
+        )
+
+    # ---- 備援：FinMind 無新資料或失敗時用 Yahoo ----
+    if new_df.empty:
+        try:
+            yahoo_downloaded = _download_yahoo_price(
+                stock_id,
+                yahoo_id,
+                start_date,
+                end_date,
+            )
+            new_df = normalize_yahoo_price(
+                yahoo_downloaded,
+                stock_row,
+            )
+        except Exception as yahoo_error:
+            print(
+                f"  Yahoo備援也失敗：{yahoo_error}"
+            )
 
     if new_df.empty:
-
         if old_df.empty:
             raise ValueError(
                 f"{stock_id} {stock_row['StockName']} "
-                "Yahoo股價資料為空。"
+                "股價資料為空（FinMind 與 Yahoo 皆無資料）。"
             )
 
         print(
-            f"  Yahoo沒有新資料，保留既有股價。"
+            f"  無新資料，保留既有股價。"
         )
 
         return old_df
